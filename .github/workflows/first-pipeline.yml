@@ -1,0 +1,20 @@
+name: My First Pipeline
+
+on: [push]
+
+jobs:
+  demo-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: First Step
+        run: echo "Hello DevOps"
+
+      - name: Check Current Directory
+        run: pwd
+
+      - name: Check Date
+        run: date
+
+      - name: Finish Pipeline
+        run: echo "Pipeline Completed Successfully"
