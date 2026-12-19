@@ -1,2 +1,2 @@
 # devops-cicd-demo
-CI/CD Learning
+Learning CI/CD with GitHub Actions
