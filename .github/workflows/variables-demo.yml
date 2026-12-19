@@ -1,0 +1,14 @@
+name: Variables Demo
+
+on: [push]
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Show Application Name
+        env:
+          MY_APP: ${{ vars.APP_NAME }}
+
+        run: echo "$MY_APP"
