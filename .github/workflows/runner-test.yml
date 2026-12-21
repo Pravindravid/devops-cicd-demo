@@ -1,0 +1,23 @@
+name: Self Hosted Runner Demo
+
+on: [workflow_dispatch]
+
+jobs:
+  server-test:
+    runs-on: self-hosted
+
+    steps:
+      - name: Check Server Name
+        run: hostname
+
+      - name: Check User
+        run: whoami
+
+      - name: Check OS
+        run: uname -a
+
+      - name: Check RAM
+        run: free -h
+
+      - name: Check Disk
+        run: df -h
