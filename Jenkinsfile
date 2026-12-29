@@ -13,7 +13,7 @@ pipeline {
     stages {
         stage('Verify Environment') {
             steps {
-                echo "Application: ${env.APP_NAME}"
+                echo "Application: ${APP_NAME}"
                 sh 'node --version'
                 sh 'npm --version'
             }
@@ -27,24 +27,14 @@ pipeline {
 
         stage('Test') {
             steps {
+                sh 'rm -f reports/junit.xml'
                 sh 'npm test'
             }
-        }
 
-        stage('Package') {
-            steps {
-                sh '''
-                    mkdir -p artifacts
-                    tar -czf artifacts/app-${BUILD_NUMBER}.tar.gz \
-                        app.js package.json package-lock.json
-                '''
-            }
-        }
-
-        stage('Archive') {
-            steps {
-                archiveArtifacts artifacts: 'artifacts/*.tar.gz',
-                                 fingerprint: true
+            post {
+                always {
+                    junit 'reports/junit.xml'
+                }
             }
         }
     }

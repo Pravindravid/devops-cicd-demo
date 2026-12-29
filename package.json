@@ -4,7 +4,7 @@
   "description": "Learning CI/CD with GitHub Actions",
   "main": "index.js",
   "scripts": {
-    "test": "node test.js"
+    "test": "jest --ci --runInBand --reporters=default --reporters=jest-junit --runTestsByPath app.test.js"
   },
   "repository": {
     "type": "git",
@@ -17,5 +17,13 @@
   "bugs": {
     "url": "https://github.com/Pravindravid/devops-cicd-demo/issues"
   },
-  "homepage": "https://github.com/Pravindravid/devops-cicd-demo#readme"
+  "homepage": "https://github.com/Pravindravid/devops-cicd-demo#readme",
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "jest-junit": "^17.0.0"
+  },
+  "jest-junit": {
+    "outputDirectory": "reports",
+    "outputName": "junit.xml"
+  }
 }
