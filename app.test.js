@@ -19,3 +19,4 @@ describe('Application Tests', () => {
     test('Addition quality gate test', () => {
     expect(2 + 3).toBe(5);
 });
+});
