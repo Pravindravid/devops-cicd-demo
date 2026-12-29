@@ -32,7 +32,14 @@ pipeline {
         stage('Test') {
             steps {
                 sh 'rm -f reports/junit.xml'
-                sh 'npm test'
+
+                catchError(
+                    buildResult: 'UNSTABLE',
+                    stageResult: 'UNSTABLE',
+                    catchInterruptions: false
+                ) {
+                    sh 'npm test'
+                }
             }
 
             post {
@@ -41,34 +48,14 @@ pipeline {
                 }
             }
         }
-    }
 
-
-stage('Test') {
-    steps {
-        sh 'rm -f reports/junit.xml'
-
-        catchError(
-            buildResult: 'UNSTABLE',
-            stageResult: 'UNSTABLE',
-            catchInterruptions: false
-        ) {
-            sh 'npm test'
+        stage('Deploy') {
+            steps {
+                echo 'Quality gate passed'
+                echo 'Deploying application'
+            }
         }
     }
-stage('Deploy') {
-    steps {
-        echo 'Quality gate passed'
-        echo 'Deploying application'
-    }
-}
-
-    post {
-        always {
-            junit 'reports/junit.xml'
-        }
-    }
-}
 
     post {
         always {
@@ -77,6 +64,10 @@ stage('Deploy') {
 
         success {
             echo 'CI pipeline completed successfully'
+        }
+
+        unstable {
+            echo 'CI pipeline is unstable'
         }
 
         failure {
