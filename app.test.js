@@ -16,5 +16,6 @@ describe('Application Tests', () => {
     test('String validation test', () => {
         expect('DevOps').toBe('DevOps');
     });
-
-});
+    test('Intentional failure test', () => {
+    expect(2 + 3).toBe(10);
+    });
