@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    options {
+        skipStagesAfterUnstable()
+    }
+
     tools {
         nodejs 'NodeJS22'
     }
@@ -52,6 +56,12 @@ stage('Test') {
             sh 'npm test'
         }
     }
+stage('Deploy') {
+    steps {
+        echo 'Quality gate passed'
+        echo 'Deploying application'
+    }
+}
 
     post {
         always {
