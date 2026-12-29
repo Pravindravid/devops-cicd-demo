@@ -1,51 +1,49 @@
+
 pipeline {
     agent any
 
+    tools {
+        nodejs 'NodeJS22'
+    }
+
     environment {
         APP_NAME = 'devops-cicd-demo'
-        API_TOKEN = credentials('demo-api-token')
     }
 
     stages {
-        stage('Configuration') {
+        stage('Verify Environment') {
             steps {
                 echo "Application: ${env.APP_NAME}"
-            }
-        }
 
-        stage('Verify Credentials') {
-            steps {
                 sh '''
-                    if [ -n "$API_TOKEN" ]; then
-                        echo "API token is available"
-                    else
-                        echo "API token is missing"
-                        exit 1
-                    fi
+                    node --version
+                    npm --version
+                    git --version
+                    pwd
                 '''
             }
         }
 
-        stage('Build') {
+        stage('Install Dependencies') {
             steps {
-                echo 'Building application'
+                sh 'npm ci'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Testing application'
+                sh 'npm test'
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully'
+            echo 'CI pipeline completed successfully'
         }
 
         failure {
-            echo 'Pipeline failed'
+            echo 'CI pipeline failed'
         }
 
         always {
