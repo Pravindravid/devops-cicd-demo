@@ -1,4 +1,5 @@
 
+
 pipeline {
     agent any
 
@@ -20,9 +21,11 @@ pipeline {
     }
 
     stages {
+
         stage('Verify Environment') {
             steps {
                 echo "Application: ${APP_NAME}"
+                echo "Branch: ${env.BRANCH_NAME}"
                 echo "Build Number: ${BUILD_NUMBER}"
 
                 sh 'node --version'
@@ -59,6 +62,7 @@ pipeline {
         stage('Package') {
             steps {
                 sh '''
+                    rm -rf artifacts
                     mkdir -p artifacts
 
                     tar -czf artifacts/${APP_NAME}-${BUILD_NUMBER}.tar.gz \
@@ -79,10 +83,25 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy to Staging') {
+            when {
+                branch 'develop'
+            }
+
             steps {
-                echo 'Quality gate passed'
-                echo 'Application ready for deployment'
+                echo 'Deploying to STAGING environment'
+                echo 'Staging deployment successful (simulation)'
+            }
+        }
+
+        stage('Deploy to Production') {
+            when {
+                branch 'main'
+            }
+
+            steps {
+                echo 'Deploying to PRODUCTION environment'
+                echo 'Production deployment successful (simulation)'
             }
         }
     }
