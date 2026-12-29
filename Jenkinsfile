@@ -39,6 +39,27 @@ pipeline {
         }
     }
 
+
+stage('Test') {
+    steps {
+        sh 'rm -f reports/junit.xml'
+
+        catchError(
+            buildResult: 'UNSTABLE',
+            stageResult: 'UNSTABLE',
+            catchInterruptions: false
+        ) {
+            sh 'npm test'
+        }
+    }
+
+    post {
+        always {
+            junit 'reports/junit.xml'
+        }
+    }
+}
+
     post {
         always {
             echo 'Pipeline execution finished'
