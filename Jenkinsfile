@@ -14,13 +14,8 @@ pipeline {
         stage('Verify Environment') {
             steps {
                 echo "Application: ${env.APP_NAME}"
-
-                sh '''
-                    node --version
-                    npm --version
-                    git --version
-                    pwd
-                '''
+                sh 'node --version'
+                sh 'npm --version'
             }
         }
 
@@ -35,19 +30,36 @@ pipeline {
                 sh 'npm test'
             }
         }
+
+        stage('Package') {
+            steps {
+                sh '''
+                    mkdir -p artifacts
+                    tar -czf artifacts/app-${BUILD_NUMBER}.tar.gz \
+                        app.js package.json package-lock.json
+                '''
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'artifacts/*.tar.gz',
+                                 fingerprint: true
+            }
+        }
     }
 
     post {
+        always {
+            echo 'Pipeline execution finished'
+        }
+
         success {
             echo 'CI pipeline completed successfully'
         }
 
         failure {
             echo 'CI pipeline failed'
-        }
-
-        always {
-            echo 'Pipeline execution finished'
         }
     }
 }
