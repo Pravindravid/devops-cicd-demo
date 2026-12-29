@@ -4,6 +4,11 @@ pipeline {
 
     options {
         skipStagesAfterUnstable()
+
+        buildDiscarder(logRotator(
+            numToKeepStr: '10',
+            artifactNumToKeepStr: '5'
+        ))
     }
 
     tools {
@@ -18,6 +23,8 @@ pipeline {
         stage('Verify Environment') {
             steps {
                 echo "Application: ${APP_NAME}"
+                echo "Build Number: ${BUILD_NUMBER}"
+
                 sh 'node --version'
                 sh 'npm --version'
             }
@@ -49,10 +56,33 @@ pipeline {
             }
         }
 
+        stage('Package') {
+            steps {
+                sh '''
+                    mkdir -p artifacts
+
+                    tar -czf artifacts/${APP_NAME}-${BUILD_NUMBER}.tar.gz \
+                        app.js package.json package-lock.json
+
+                    ls -lh artifacts/
+                '''
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts(
+                    artifacts: 'artifacts/*.tar.gz',
+                    fingerprint: true,
+                    onlyIfSuccessful: true
+                )
+            }
+        }
+
         stage('Deploy') {
             steps {
                 echo 'Quality gate passed'
-                echo 'Deploying application'
+                echo 'Application ready for deployment'
             }
         }
     }
